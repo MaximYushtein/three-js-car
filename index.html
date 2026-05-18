@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Three.js Car</title>
+    <style>
+        body {
+            margin: 0;
+        }
+    </style>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        const scene = new THREE.Scene();
+
+        const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
+        camera.position.set(6, 9, 7);
+
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(innerWidth, innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // Создаётся площадка для движения Lamborghini
+        const plane = new THREE.Mesh(
+            new THREE.PlaneGeometry(50, 50),
+            new THREE.MeshBasicMaterial({ color: 0x888888, side: THREE.DoubleSide })
+        );
+        plane.rotation.x = Math.PI / 2;
+        scene.add(plane);
+
+        scene.background = new THREE.Color(0x87ceeb);
+
+        let car;
+
+        const loader = new GLTFLoader();
+        // Загружается моделька машины
+        loader.load('./car.glb', (gltf) => {
+            car = gltf.scene;
+
+            car.scale.set(0.01, 0.01, 0.01);
+
+            scene.add(car);
+        });
+
+
+        scene.add(new THREE.AmbientLight(0xffffff, 5));
+
+        const light = new THREE.DirectionalLight(0xffffff, 3);
+        light.position.set(10, 20, 10);
+        scene.add(light);
+        scene.background = new THREE.Color(0x87ceeb);
+        const keys = {}
+        document.onkeydown = function (event) {
+            keys[event.key] = true
+
+        }
+        let speed = 0
+        document.onkeyup = function (event) {
+            keys[event.key] = false
+
+        }
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if ((keys["w"])) {
+                speed += 0.005
+
+            }
+
+            if ((keys["s"])) {
+                speed -= 0.005
+            }
+            if ((keys["a"])) {
+                car.rotation.y += 0.03
+            }
+            if ((keys["d"])) {
+                car.rotation.y -= 0.03
+            }
+
+            if (car) {
+                car.translateZ(speed)
+                camera.position.x = car.position.x;
+                camera.position.z = car.position.z + 8;
+                camera.lookAt(car.position);
+            }
+            // Скорость потихоньку уменьшается, если отпустить клавиши
+            speed *= 0.98
+            renderer.render(scene, camera);
+        }
+
+        animate();
+    </script>
+</body>
+
+</html>
